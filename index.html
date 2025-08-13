@@ -1,0 +1,243 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mock Interview</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #eef2f7;
+  text-align: center;
+  margin: 0; padding: 0;
+}
+.container {
+  max-width: 700px;
+  margin: 50px auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+h1 {
+  color: #003366;
+}
+button, select {
+  padding: 10px 20px;
+  margin: 10px;
+  border: none;
+  border-radius: 5px;
+  background: #003366;
+  color: white;
+  cursor: pointer;
+}
+textarea {
+  width: 90%;
+  height: 100px;
+  margin: 10px 0;
+  padding: 10px;
+  font-size: 1em;
+}
+.question {
+  margin: 20px 0;
+}
+#timer {
+  font-weight: bold;
+  color: #cc0000;
+  margin: 10px;
+}
+</style>
+</head>
+<body>
+
+<div class="container" id="app">
+  <h1>Mock Interview</h1>
+  <p>Select your role to begin:</p>
+  <select id="role">
+    <option value="">-- Choose a role --</option>
+    <option value="Frontend Developer">Frontend Developer</option>
+    <option value="Backend Developer">Backend Developer</option>
+    <option value="QA Tester">QA Tester</option>
+    <option value="Business Analyst">Business Analyst</option>
+    <option value="Project Manager">Project Manager</option>
+  </select>
+  <br>
+  <button onclick="startInterview()">Start Interview</button>
+</div>
+
+<script>
+const questionsByRole = {
+  "Frontend Developer": [
+    "What are semantic HTML tags?",
+    "Explain CSS specificity.",
+    "What is the virtual DOM?",
+    "What are media queries in CSS?",
+    "How do you improve website performance?",
+    "Explain event delegation in JavaScript.",
+    "What is responsive design?",
+    "What are the differences between CSS Grid and Flexbox?",
+    "What is accessibility (a11y) in web development?",
+    "What tools do you use for frontend development?"
+  ],
+  "Backend Developer": [
+    "What is REST API?",
+    "Explain middleware with an example.",
+    "What databases have you worked with?",
+    "What is server-side rendering?",
+    "How do you secure sensitive data?",
+    "What is a database transaction?",
+    "What is indexing and why is it important?",
+    "What is caching and how does it help?",
+    "What is message queue and when to use it?",
+    "How do you handle server errors?"
+  ],
+  "QA Tester": [
+    "What is verification vs validation?",
+    "What is a test case?",
+    "Explain black-box vs white-box testing.",
+    "What is regression testing?",
+    "What tools do you use for automation testing?",
+    "What is a bug lifecycle?",
+    "What is severity vs priority in defect management?",
+    "What is smoke and sanity testing?",
+    "What is exploratory testing?",
+    "Why is software testing important?"
+  ],
+  "Business Analyst": [
+    "What does a business analyst do?",
+    "How do you gather requirements?",
+    "What are functional vs non-functional requirements?",
+    "What tools do you use for documentation?",
+    "How do you handle conflicting stakeholder requirements?",
+    "What is a use case and why is it important?",
+    "How do you prioritize requirements?",
+    "What is gap analysis?",
+    "What is a workflow diagram?",
+    "Why did you choose to become a Business Analyst?"
+  ],
+  "Project Manager": [
+    "How do you manage a team?",
+    "What project management methodologies do you know?",
+    "What is Agile and how is it different from Waterfall?",
+    "How do you handle conflicts in a team?",
+    "What is risk management and why is it needed?",
+    "What is scope creep and how do you avoid it?",
+    "How do you prioritize tasks under tight deadlines?",
+    "Who are stakeholders and how do you manage them?",
+    "How do you ensure project deadlines are met?",
+    "Why did you choose project management?"
+  ]
+};
+
+const hrQuestions = [
+  "Tell me about yourself.",
+  "Describe a project you worked on.",
+  "What are your salary expectations?",
+  "Why should we hire you?",
+  "What are your strengths and weaknesses?",
+  "Tell me about a challenge you overcame.",
+  "Where do you see yourself in 5 years?"
+];
+
+let currentQ = 0;
+let selectedRole = '';
+let answers = [];
+let timerInterval;
+let phase = 'role'; // or 'hr'
+
+function startInterview() {
+  const role = document.getElementById('role').value;
+  if (!role) {
+    alert("Please select a role to continue.");
+    return;
+  }
+  selectedRole = role;
+  answers = [];
+  currentQ = 0;
+  phase = 'role';
+  showQuestion();
+}
+
+function showQuestion() {
+  const container = document.getElementById('app');
+  let totalQuestions = phase === 'role' ? questionsByRole[selectedRole] : hrQuestions;
+
+  if (currentQ >= totalQuestions.length) {
+    if (phase === 'role') {
+      phase = 'hr';
+      currentQ = 0;
+      showQuestion();
+      return;
+    } else {
+      showSummary();
+      return;
+    }
+  }
+
+  const heading = phase === 'role' ? `${selectedRole} Interview` : `HR Interview`;
+
+  container.innerHTML = `
+    <h1>${heading}</h1>
+    <div class="question"><b>Question ${currentQ + 1}:</b> ${totalQuestions[currentQ]}</div>
+    <p id="timer">Time left: 10:00</p>
+    <textarea id="answer" placeholder="Type your answer here..."></textarea><br>
+    <button onclick="nextQuestion()">Next</button>
+  `;
+
+  startTimer(10 * 60); // 10 minutes
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+  const ans = document.getElementById('answer').value.trim();
+  answers.push(ans || "(No answer)");
+  currentQ++;
+  showQuestion();
+}
+
+function showSummary() {
+  clearInterval(timerInterval);
+  const container = document.getElementById('app');
+  let goodAnswers = answers.filter(a => a.length > 10 && /^[A-Z]/.test(a) && /[.?!]$/.test(a)).length;
+
+  let score = Math.round((goodAnswers / answers.length) * 10);
+  let feedback = '';
+  if (score >= 8) {
+    feedback = "Excellent! You have strong knowledge in this role.";
+  } else if (score >= 5) {
+    feedback = "Good attempt! You can improve in some areas.";
+  } else {
+    feedback = "Needs more practice to master this role.";
+  }
+
+  let summary = `
+    <h1>Interview Completed!</h1>
+    <h2>Role: ${selectedRole}</h2>
+    <p>Thank you for answering the questions.</p>
+    <h3>Overall Score: ${score}/10</h3>
+    <p>Feedback: ${feedback}</p>
+    <button onclick="location.reload()">Start Again</button>
+  `;
+
+  container.innerHTML = summary;
+}
+
+function startTimer(duration) {
+  let time = duration;
+  const timerDisplay = document.getElementById('timer');
+
+  clearInterval(timerInterval);
+
+  timerInterval = setInterval(() => {
+    const minutes = String(Math.floor(time / 60)).padStart(2, '0');
+    const seconds = String(time % 60).padStart(2, '0');
+    timerDisplay.textContent = `Time left: ${minutes}:${seconds}`;
+    if (--time < 0) {
+      clearInterval(timerInterval);
+      nextQuestion();
+    }
+  }, 1000);
+}
+</script>
+
+</body>
+</html>
